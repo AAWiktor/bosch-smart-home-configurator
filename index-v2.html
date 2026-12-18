@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Home Configurator v2 – Bosch Smart Home (prototype)</title>
+<style>
+/* ===== Bosch Sans (jak na bosch-smarthome.com) ===== */
+@font-face{font-family:boschsans;font-weight:400;font-style:normal;src:url(https://www.bosch-smarthome.com/media/tech/fonts/woff2/boschsans_regular.woff2) format("woff2"),url(https://www.bosch-smarthome.com/media/tech/fonts/woff/boschsans_regular.woff) format("woff")}
+@font-face{font-family:boschsans;font-weight:700;font-style:normal;src:url(https://www.bosch-smarthome.com/media/tech/fonts/woff2/boschsans_bold.woff2) format("woff2"),url(https://www.bosch-smarthome.com/media/tech/fonts/woff/boschsans_bold.woff) format("woff")}
+
+:root{
+  /* paleta Boscha (zmienne z main.css strony) */
+  --blue-95:#e8f1ff; --blue-90:#d1e4ff; --blue-85:#b8d6ff; --blue-50:#007bc0; --blue-40:#00629a; --blue-30:#004975; --blue-20:#003253;
+  --gray-95:#eff1f2; --gray-90:#e0e2e5; --gray-80:#c1c7cc; --gray-60:#8a9097; --gray-45:#656a6f; --gray-25:#383b3e; --gray-15:#232628;
+  --green-50:#00884a; --green-95:#e2f5e7; --red:#ed0007;
+  --font:boschsans,"Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);font-size:16px;line-height:24px;color:#000;background:#fff}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+
+/* ===== Header ===== */
+.rainbow{height:4px;background:linear-gradient(90deg,#ed0007 0,#e20066 16%,#9e2896 32%,#4a56a8 46%,#007bc0 60%,#18837e 78%,#00884a 90%,#78be20 100%)}
+.hdr{background:#fff;border-bottom:1px solid var(--gray-90)}
+.hdr-in{max-width:1440px;margin:0 auto;padding:0 32px;display:flex;align-items:center;gap:40px;height:72px}
+.logo{display:flex;align-items:baseline;gap:10px;text-decoration:none}
+.logo b{color:var(--red);font-size:26px;letter-spacing:.14em;font-weight:700}
+.logo span{font-size:14px;font-weight:700;color:#000;border-left:1px solid var(--gray-80);padding-left:10px}
+.nav{display:flex;gap:28px;flex:1}
+.nav a{text-decoration:none;font-size:16px;padding:24px 0;border-bottom:3px solid transparent}
+.nav a:hover{border-bottom-color:var(--blue-50)}
+.util{display:flex;gap:24px;font-size:14px;align-items:center}
+.util a{text-decoration:none}
+.util a:hover{color:var(--blue-50)}
+.cartbadge{display:inline-block;min-width:20px;height:20px;line-height:20px;text-align:center;background:var(--blue-50);color:#fff;font-size:12px;font-weight:700;border-radius:10px;margin-left:4px}
+.crumbs{max-width:1440px;margin:0 auto;padding:14px 32px 0;font-size:12px;color:var(--gray-45)}
+.crumbs span+span:before{content:"/";margin:0 8px;color:var(--gray-60)}
+.crumbs span:last-child{color:#000}
+
+/* ===== Hero ===== */
+.hero{max-width:1440px;margin:0 auto;padding:20px 32px 24px}
+.hero small{display:block;color:var(--gray-45);font-size:14px;margin-bottom:8px}
+.hero h1{font-size:48px;line-height:56px;font-weight:700;margin:0 0 8px}
+.hero p{margin:0;color:var(--gray-25);max-width:760px}
+
+/* ===== App ===== */
+.app{max-width:1440px;margin:0 auto 48px;padding:0 32px}
+.shell{display:grid;grid-template-columns:400px 1fr;border:1px solid var(--gray-80);background:#fff;min-height:680px;align-items:stretch}
+.chat{position:relative;min-width:0;border-right:1px solid var(--gray-80)}
+.chat-in{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0}
+.chat-h{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--gray-80);font-weight:700}
+
+.msgs{flex:1;min-height:0;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:10px}
+.msgs::before{content:"";margin-top:auto}
+.m{max-width:88%;padding:10px 14px;font-size:14px;line-height:20px;animation:in .25s ease both}
+.m.b{background:#fff;border:1px solid var(--gray-80);align-self:flex-start}
+.m.u{background:var(--blue-30);color:#fff;align-self:flex-end}
+.m.tip{background:var(--blue-95);border-left:4px solid var(--blue-50);align-self:stretch;max-width:100%}
+.m.tip strong.k{display:block;margin-bottom:2px}
+.m b{font-weight:700}
+.typing{align-self:flex-start;padding:12px 14px;border:1px solid var(--gray-80);display:flex;gap:4px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--gray-60);animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.chat-f{border-top:1px solid var(--gray-80);padding:14px 20px 18px;background:#fff}
+.qr{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;min-height:40px}
+.chip-b{border:1px solid var(--blue-50);background:#fff;color:var(--blue-50);padding:7px 14px;font-size:14px;line-height:20px;transition:.15s}
+.chip-b:hover{background:var(--blue-95)}
+.chip-b.p{background:var(--blue-50);color:#fff}
+.chip-b.p:hover{background:var(--blue-40);border-color:var(--blue-40)}
+.chip-b:disabled{opacity:.4;pointer-events:none}
+.ask{display:flex}
+.ask input{flex:1;border:1px solid var(--gray-60);border-right:0;padding:0 14px;height:44px;font:inherit;font-size:14px;outline:0}
+.ask input:focus{border-color:var(--blue-50);box-shadow:inset 0 0 0 1px var(--blue-50)}
+.ask button{width:48px;border:0;background:var(--blue-50);color:#fff;font-size:20px}
+.ask button:hover{background:var(--blue-40)}
+
+/* ===== Panel ===== */
+.panel{background:var(--gray-95);display:flex;flex-direction:column;min-width:0;min-height:0}
+.panel-in{padding:20px 28px 0;flex:1}
+.steps{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.st{border:0;background:none;padding:0;text-align:left;font-size:12px;line-height:16px;color:var(--gray-45)}
+.st i{display:block;height:4px;background:var(--gray-80);margin-bottom:6px}
+.st.done i{background:var(--blue-50)}
+.st.cur i{background:var(--blue-30)}
+.st.cur{color:#000;font-weight:700}
+.st.done{color:#000}
+.st:disabled{cursor:default}
+.st:not(:disabled):hover i{background:var(--blue-40)}
+.ph{font-size:28px;line-height:36px;font-weight:700;margin:22px 0 2px}
+.ps{margin:0 0 16px;color:var(--gray-25);font-size:14px}
+.card{background:#fff;border:1px solid var(--gray-80)}
+
+.empty{border:2px dashed var(--gray-80);background:#fff;height:470px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.empty svg{width:72px;height:72px;margin-bottom:8px}
+.empty h3{margin:0;font-size:18px}
+.empty p{margin:0;font-size:14px;color:var(--gray-25)}
+.tags{display:flex;gap:8px;margin-top:12px;justify-content:center;flex-wrap:wrap}
+.tag{background:var(--blue-90);padding:2px 10px;font-size:12px;line-height:20px}
+.tag.g{background:var(--gray-90)}
+.tag.o{background:#fff;border:1px solid var(--blue-30)}
+
+.sit{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.sit button{text-align:left;background:#fff;border:1px solid var(--gray-80);padding:14px 16px;font-size:14px;line-height:20px;color:#000}
+.sit button b{display:block;font-size:16px;margin-bottom:4px}
+.sit button:hover{border-color:var(--blue-50)}
+.sit button.on{border:2px solid var(--blue-30);padding:13px 15px}
+.house{display:flex;gap:32px;padding:20px 24px;align-items:center}
+.house svg{width:110px;flex:none}
+.house h4{margin:0 0 4px;font-size:16px}
+.house p{margin:0 0 8px;font-size:14px;color:var(--gray-25)}
+.house .tags{justify-content:flex-start;margin:0}
+
+.bar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tab{border:1px solid var(--gray-80);background:#fff;padding:6px 16px;font-size:14px;line-height:20px;color:#000}
+.tab:hover{border-color:var(--blue-50)}
+.tab.on{background:var(--blue-30);border-color:var(--blue-30);color:#fff}
+.bar .meta{margin-left:auto;font-size:12px;color:var(--gray-25)}
+.layers{margin-left:auto;display:flex;gap:16px;font-size:14px}
+.layers label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.layers label.dis{color:var(--gray-60);cursor:default}
+.layers input{accent-color:var(--blue-50);width:16px;height:16px;margin:0}
+.prio{font-size:12px;margin:-4px 0 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.prio b{font-weight:700}.prio span{padding:2px 10px;background:#fff;border:1px solid var(--gray-80)}
+.prio span.f{background:var(--blue-90);border-color:var(--blue-90)}
+
+.planwrap{position:relative;max-width:900px}
+.dev{border:1px solid var(--blue-85);background:var(--blue-90);padding:1px 10px;font-size:12px;line-height:20px;color:#000;border-radius:12px;animation:pop .3s ease both}
+.dev:hover{border-color:var(--blue-50)}
+.dev.new{background:var(--blue-95);border:1.5px solid var(--blue-50)}
+.dev.sel{border:2px solid var(--gray-15);padding:0 9px;background:#fff}
+.dev.core{background:#fff;border:1px solid var(--gray-60)}
+.dev.core.new{border:1.5px solid var(--blue-50)}
+.dev.ent{background:#fff;border:1.5px solid var(--blue-50);cursor:default;color:var(--blue-30)}
+@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+.below{font-size:12px;color:var(--gray-25);margin:10px 0}
+.below .tag{margin-left:4px}
+
+.pop{position:absolute;z-index:5;width:290px;background:#fff;border:1px solid var(--gray-60);box-shadow:0 6px 18px rgba(0,0,0,.18);padding:12px 14px;font-size:12px;line-height:18px;animation:in .2s ease both}
+.pop b.t{display:block;font-size:12px;margin-bottom:2px}
+.pop .acts{margin-top:6px;display:flex;gap:14px}
+.pop .acts button{background:none;border:0;padding:0;font-size:12px;text-decoration:underline;color:var(--blue-30)}
+.pop .acts button:hover{color:var(--blue-50)}
+
+.summary{display:flex;gap:20px;align-items:flex-start;max-width:1100px}
+.plans{flex:1;min-width:0}
+.plans h5{margin:0 0 6px;font-size:12px;letter-spacing:.06em;color:var(--gray-25)}
+.plans .planwrap+h5{margin-top:14px}
+.side{width:300px;flex:none;display:flex;flex-direction:column;gap:12px}
+.side .list{padding:14px 16px}
+.side .list h4{margin:0 0 6px;font-size:14px}
+.side .list div{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-top:1px solid var(--gray-90)}
+.now{background:var(--blue-95);border-left:4px solid var(--blue-50);padding:12px 14px;font-size:12px;line-height:18px}
+.btn{border:2px solid var(--blue-50);background:#fff;color:var(--blue-50);height:48px;padding:0 24px;font-size:16px;font-weight:700;width:100%}
+.btn:hover{background:var(--blue-95)}
+.btn.p{background:var(--blue-50);color:#fff}
+.btn.p:hover{background:var(--blue-40);border-color:var(--blue-40)}
+.btn.sm{height:40px;font-size:14px;font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn.ok{background:var(--green-50);border-color:var(--green-50);color:#fff}
+
+.foot{margin:12px 28px 24px;padding:10px 16px;background:#fff;border:1px solid var(--gray-80);display:flex;gap:14px;align-items:baseline;font-size:12px}
+.foot b{font-size:14px}.foot .pr{margin-left:auto;color:var(--gray-25)}
+.foot span.d{color:var(--gray-25)}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--gray-15);color:#fff;padding:12px 20px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50;border-left:4px solid var(--green-50)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:40}
+.modal.on{display:flex}
+.modal .box{background:#fff;width:520px;max-width:92vw;padding:28px;animation:in .2s ease both}
+.modal h3{margin:0 0 6px;font-size:24px;line-height:32px}
+.modal p{margin:0 0 14px;font-size:14px;color:var(--gray-25)}
+.modal ul{margin:0 0 16px;padding-left:20px;font-size:14px}
+.modal label{display:block;font-size:12px;margin-bottom:4px}
+.modal input{width:100%;height:44px;border:1px solid var(--gray-60);padding:0 12px;font:inherit;font-size:14px;margin-bottom:16px}
+.modal input:focus{outline:0;border-color:var(--blue-50);box-shadow:inset 0 0 0 1px var(--blue-50)}
+.note{max-width:1440px;margin:0 auto 40px;padding:0 32px;font-size:12px;color:var(--gray-45)}
+
+@media (max-width:1000px){
+  .nav,.util a:not(:last-child){display:none}
+  .shell{grid-template-columns:1fr;height:auto}
+  .chat{height:560px;border-right:0;border-bottom:1px solid var(--gray-80)}
+  .panel{min-height:400px}
+  .summary{flex-direction:column}.side{width:100%}
+  .sit{grid-template-columns:1fr}.hero h1{font-size:32px;line-height:40px}
+  .steps{gap:4px}.st{font-size:0}.st i{margin:0}
+}
+
+/* ===== v2: schematic floors (light) ===== */
+:root{--gray-85:#d0d4d8}
+.chat-h .hr{display:flex;align-items:center;gap:14px}
+.chat-h .hr span{font-weight:400;font-size:14px;color:var(--gray-45)}
+.rst{border:1px solid var(--blue-50);background:#fff;color:var(--blue-50);font-size:14px;line-height:20px;padding:4px 12px;font-weight:400}
+.rst:hover{background:var(--blue-95)}
+.link{background:none;border:0;padding:0;font-size:12px;text-decoration:underline;color:var(--blue-30);margin-left:auto}
+.link:hover{color:var(--blue-50)}.link.center{margin:4px auto 0;font-size:14px}
+.stats{display:flex;gap:10px;align-items:stretch;margin-bottom:14px;flex-wrap:wrap}
+.stat{background:#fff;border:1px solid var(--gray-85);padding:8px 18px;min-width:112px}
+.stat b{display:block;font-size:26px;line-height:32px;font-weight:700;color:var(--blue-30)}
+.stat span{font-size:12px;color:var(--gray-45)}
+.stats .btn{margin-left:auto;align-self:center;width:auto;padding:0 18px}
+.planwrap{max-width:1000px;display:flex;flex-direction:column;gap:12px;position:relative}
+.band{background:#fff;border:1px solid var(--gray-85);border-left:4px solid var(--blue-50);padding:14px 16px 16px;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.band:has(.menu){z-index:8}
+.band.outside{border:1px dashed var(--gray-60);border-left:4px solid var(--gray-60);background:transparent;box-shadow:none}
+.band.pulse{animation:pulse 1.2s ease}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,123,192,0)}30%{box-shadow:0 0 0 6px rgba(0,123,192,.3)}}
+.bh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.bh b{font-size:16px;line-height:24px}
+.fl{width:26px;height:26px;border-radius:50%;background:var(--blue-95);color:var(--blue-40);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.bh .cnt{font-size:12px;color:var(--gray-25);background:var(--gray-95);padding:1px 10px;border-radius:10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.tiles.c{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tile{min-height:116px;border:1px solid var(--gray-85);background:#fff;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;transition:border-color .15s,box-shadow .15s;animation:pop .25s ease both}
+.tile:hover{border-color:var(--blue-50);box-shadow:0 2px 8px rgba(0,80,140,.12)}
+.tile.g-sleep{background:#f6faff}.tile.g-wet{background:#f4fbf6}.tile.g-util{background:var(--gray-95)}
+.tile.sm{min-height:76px;padding:8px 10px 10px;gap:6px}
+.th{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:700}
+.th .ico{width:30px;height:30px;padding:6px;flex:none;border-radius:50%;background:var(--blue-95);color:var(--blue-40)}
+.tile.sm .th .ico{width:26px;height:26px;padding:5px}
+.tile.sm .th{font-size:12px}
+.th .x{margin-left:auto;border:0;background:none;font-size:20px;line-height:20px;color:var(--gray-45);padding:0 4px;opacity:0;transition:.15s}
+.tile:hover .x,.th .x:focus{opacity:1}
+.th .x:hover{color:var(--red)}
+.tc{display:flex;flex-wrap:wrap;gap:6px}
+.addwrap{position:relative;display:flex}
+.addtile{flex:1;min-height:116px;border:1px dashed var(--blue-50);background:#fff;color:var(--blue-50);font-size:14px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:.15s}
+.addtile:hover{background:var(--blue-95)}
+.addtile .pl{width:28px;height:28px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;font-weight:400}
+.menu{position:absolute;z-index:6;left:0;top:calc(100% + 4px);width:220px;background:#fff;border:1px solid var(--gray-60);box-shadow:0 6px 18px rgba(0,0,0,.18);display:flex;flex-direction:column;animation:in .15s ease both}
+.menu button{display:flex;align-items:center;gap:8px;border:0;background:#fff;padding:8px 12px;font-size:14px;text-align:left;color:#000}
+.menu button:hover:not(:disabled){background:var(--blue-95)}
+.menu button:disabled{color:var(--gray-60);cursor:default}
+.menu .ico{width:18px;height:18px;color:var(--blue-40)}
+.menu small{font-size:11px}
+
+/* ===== budget ===== */
+.bud{margin:0 0 14px;background:#fff;border:1px solid var(--gray-85);padding:12px 14px 14px;max-width:1000px}
+.bud-h{display:flex;gap:12px;align-items:baseline;margin-bottom:10px;font-size:14px}
+.bud-h span{font-size:12px;color:var(--gray-45)}
+.budc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bc{text-align:left;background:#fff;border:1px solid var(--gray-85);padding:10px 12px;display:flex;flex-direction:column;gap:2px;color:#000;transition:.15s}
+.bc:hover:not(:disabled){border-color:var(--blue-50);box-shadow:0 2px 8px rgba(0,80,140,.12)}
+.bc:disabled{opacity:.55;cursor:default}
+.bc .amt{font-size:18px;line-height:24px;font-weight:700;color:var(--blue-30)}
+.bc b{font-size:14px;line-height:20px}
+.bc small{font-size:12px;line-height:16px;color:var(--gray-25)}
+.bc.on{border:2px solid var(--blue-50);background:var(--blue-95);padding:9px 11px}
+.dev.later{background:#fff;border:1px dashed var(--gray-60);color:var(--gray-45)}
+.dev.later:hover{border-color:var(--blue-50);color:#000}
+.dev.later.sel{border:2px solid var(--gray-15);color:#000}
+.legend{font-size:12px;color:var(--gray-25);display:flex;align-items:center;gap:8px}
+.legend .dev{cursor:default}
+.laternote{margin-top:6px;padding:4px 8px;background:var(--gray-95);border-left:3px solid var(--gray-60)}
+.bdp{background:var(--blue-95);color:var(--blue-30);padding:1px 10px;border-radius:10px;font-size:12px;margin-left:auto}
+.bdp+.pr{margin-left:0}
+.side .list.later{background:#fafbfb;border-style:dashed}
+.side .list.later h4,.side .list.later div{color:var(--gray-45)}
+.side .list .bdl{color:var(--blue-30)}
+@media (max-width:1000px){.budc{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="rainbow"></div>
+<header class="hdr"><div class="hdr-in">
+  <a class="logo" href="#"><b>BOSCH</b><span>Smart Home</span></a>
+  <nav class="nav"><a href="#">Products</a><a href="#">Subscriptions</a><a href="#">Solutions</a><a href="#">Compatibility</a><a href="#">Support</a></nav>
+  <div class="util"><a href="#">Log in</a><a href="#">EN</a><a href="#">Cart<span class="cartbadge" id="cartN">0</span></a></div>
+</div></header>
+<div class="crumbs"><span>Home</span><span>Support</span><span>Services</span><span>Configurator</span></div>
+
+<section class="hero">
+  <small>Smart Home</small>
+  <h1>Smart Home Configurator</h1>
+  <p>Plan your smart home in a conversation with the assistant – step by step, with a reason for every device.</p>
+</section>
+
+<main class="app">
+  <div class="shell">
+    <section class="chat" aria-label="Assistant"><div class="chat-in">
+      <div class="chat-h"><span style="font-weight:700;font-size:16px;color:#000">Smart Home Assistant</span><div class="hr"><span id="stepLbl">Step 1 of 7</span><button class="rst" id="restart" type="button">↻ Restart</button></div></div>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <div class="chat-f">
+        <div class="qr" id="qr"></div>
+        <form class="ask" id="ask"><input id="askIn" placeholder="Ask me anything…" autocomplete="off"><button aria-label="Send">→</button></form>
+      </div>
+    </div></section>
+    <section class="panel">
+      <div class="panel-in" id="pin">
+        <div class="steps" id="steps"></div>
+        <div id="view"></div>
+      </div>
+      <div id="foot"></div>
+    </section>
+  </div>
+</main>
+<p class="note">Concept prototype. Persona: Ola and Tomek, two-storey house of approx. 150 m² under renovation. Device selection is illustrative – to be confirmed with Bosch; prices shown as [PRICE].</p>
+
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="box">
+  <h3>Send the list to your electrician</h3>
+  <p>Things to install during the renovation:</p>
+  <ul id="mList"></ul>
+  <label for="mail">Electrician's e-mail</label><input id="mail" type="email" placeholder="electrician@example.com">
+  <div class="two"><button class="btn sm" id="mCancel">Cancel</button><button class="btn p sm" id="mSend">Send</button></div>
+</div></div>
+
+<script>
+/* ================= DATA ================= */
+const STEPS=['Start','Situation','House','Goals','Heating','Security','Your set'];
+const TITLES=[
+ ['Your smart home','Everything you tell me lands here.'],
+ ['What can be installed','Your stage and type of home decide which devices make sense.'],
+ ['Your house','Sketch how many rooms each floor has – it does not need to be exact. Add or remove rooms right on the plan.'],
+ ['Goals and budget','Goals become layers of the plan. Your budget decides how far we go now – the rest waits on a “later” list.'],
+ ['Heating','A thermostat on every radiator, sensors where you air the rooms.'],
+ ['Security','Protection tailored to your dog, entrances and trips away.'],
+ ['Your set','The whole house at a glance. Click a device to see why it is there.']
+];
+
+const ICO={
+ living:'M4 12V9a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M3 12a2 2 0 0 1 2 2v3h14v-3a2 2 0 0 1 2-2M6 17v2M18 17v2',
+ kitchen:'M5 10h14v9H5zM3 10h18M9 5h6M8 14h8',
+ office:'M3 9h18M5 9v10M19 9v10M9 13h6M8 5h8v4H8z',
+ bedroom:'M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5M6 11h2',
+ kids:'M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5M7 4l1 2 2 .3-1.5 1.4.4 2L7 8.800 5.100 9.700l.4-2L4 6.300 6 6z',
+ bath:'M3 12h18v3a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM6 12V6a2 2 0 0 1 4 0M7 19l-1 2M17 19l1 2',
+ wc:'M7 4h10v5a5 5 0 0 1-10 0zM10 14v6h4v-6',
+ hall:'M6 3h12v18H6zM15 12h.01M9 7h6',
+ garage:'M4 16v-4l2-5h12l2 5v4zM4 16h16M7 16v2M17 16v2M7 12h.01M17 12h.01',
+ utility:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3v3M12 18v3M3 12h3M18 12h3'
+};
+const TYPES={
+ living:{n:'Living room'},kitchen:{n:'Kitchen',max:1},office:{n:'Study'},bedroom:{n:'Bedroom'},
+ kids:{n:"Kid's room"},bath:{n:'Bathroom'},wc:{n:'WC'},hall:{n:'Hall'},garage:{n:'Garage',max:1},utility:{n:'Utility room'}
+};
+const GROUP={bedroom:'sleep',kids:'sleep',living:'live',kitchen:'live',office:'live',bath:'wet',wc:'wet',hall:'util',garage:'util',utility:'util'};
+const TYPE_ORDER=['bedroom','kids','bath','living','kitchen','office','wc','hall','garage','utility'];
+const FLOORN=['Ground floor','First floor','Second floor','Third floor'];
+const MAXFLOORS=4;
+
+let uid=1;
+const mk=t=>({id:'r'+(uid++),type:t});
+const defaultFloors=()=>[
+ {id:'f0',rooms:['living','kitchen','office','wc','hall','garage'].map(mk)},
+ {id:'f1',rooms:['bedroom','kids','kids','bath','hall'].map(mk)}
+];
+
+const KINDS={ctrl:'Smart Home Controller II',term:'Radiator thermostat II',okno:'Door/window contact II',plus:'Door/window contact II Plus',ruch:'Motion detector',dym:'Smoke detector II',kam:'Outdoor camera',rol:'Light/shutter control II'};
+const KIND_ORDER=['ctrl','term','okno','plus','ruch','dym','kam','rol'];
+const ADDED_LBL={ctrl:'Controller',term:['thermostat','thermostats'],okno:['window sensor','window sensors'],plus:['door contact II Plus','door contacts II Plus'],ruch:['motion detector','motion detectors'],dym:['smoke detector','smoke detectors'],kam:['camera','cameras'],rol:['shutter module','shutter modules']};
+
+const HEAT={living:2,kitchen:1,office:1,wc:1,bedroom:1,kids:1,bath:1};
+const TERM='Why here: a radiator with a manual valve in this room. A thermostat lets you set a separate schedule – heat only when someone is there.';
+const WHY_T={living:'Why here: the living room has two radiators with manual valves – each gets its own thermostat.',
+ office:'Why here: you use the study mostly on working days – a “heat only on weekdays” schedule saves gas.',
+ kids:'Why here: the kids want it warm in the morning, during the day the temperature can be lowered.',
+ bath:'Why here: the bathroom needs warmth at different times than the bedrooms – its own schedule.'};
+const WHY_W={bedroom:'Why here: you said you air the bedroom in the morning. While the window is open, the thermostat does not heat “into the window”.',
+ kids:"Why here: you air the kids' rooms in the morning – the thermostat pauses while the window is open.",
+ living:'Why here: you open the terrace door in the living room. While it is open, the living-room thermostats pause.'};
+
+/* ================= STATE ================= */
+const st={step:1,max:1,situation:1,removed:new Set(),pop:null,busy:false,extra:{},layers:{heat:true,sec:true,light:true},cart:0,menu:null,showAll:false,budget:null,floors:defaultFloors()};
+const tier=()=>st.budget==null?2:st.budget;
+let D=[];
+let seq=0;
+const $=s=>document.querySelector(s);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const pl=n=>n===1?'device':'devices';
+
+/* ================= ROOMS ================= */
+const allRooms=()=>st.floors.flatMap(f=>f.rooms);
+function rname(r){
+  const same=allRooms().filter(x=>x.type===r.type);const b=TYPES[r.type].n;
+  return same.length>1?`${b} ${same.indexOf(r)+1}`:b;
+}
+const floorName=i=>FLOORN[i]||('Floor '+i);
+const roomCount=()=>allRooms().length;
+function addRoom(fid,type){
+  const f=st.floors.find(x=>x.id===fid);if(!f)return false;
+  const max=TYPES[type].max;
+  if(max&&allRooms().filter(r=>r.type===type).length>=max){toast(`Only one ${TYPES[type].n.toLowerCase()} per house`);return false}
+  if(f.rooms.length>=8){toast('That is plenty of rooms for one floor');return false}
+  f.rooms.push(mk(type));return true;
+}
+function addFloor(){
+  if(st.floors.length>=MAXFLOORS)return false;
+  st.floors.push({id:'f'+(st.floors.length),rooms:[mk('bedroom')]});return true;
+}
+
+/* ================= DEVICES (derived from rooms) ================= */
+function build(){
+  const out=[];const flat=[];
+  st.floors.forEach(f=>f.rooms.forEach(r=>flat.push({f:f.id,r})));
+  const first=(t,fid)=>flat.find(x=>x.r.type===t&&(!fid||x.f===fid));
+  const add=o=>out.push(o);
+  const host=first('office')||first('living')||flat[0];
+  if(host)add({id:'ctrl',f:host.f,room:host.r.id,kind:'ctrl',cat:'core',s:4,l:'Controller',sl:'Controller',title:`Smart Home Controller II · ${rname(host.r)}`,
+    why:host.r.type==='office'?'Why here: next to your router, which it connects to by cable. Why at all: without the controller no device will work.':'Why here: a central spot – ideally close to your router, which it connects to by cable. Why at all: without the controller no device will work.'});
+  let terrace=false;
+  flat.forEach(({f,r})=>{
+    const q=HEAT[r.type];
+    if(q)add({id:'t_'+r.id,f,room:r.id,kind:'term',cat:'heat',s:5,q:q>1?q:undefined,l:q>1?`Thermostat ×${q}`:'Thermostat',sl:q>1?`Therm. ×${q}`:'Therm.',title:`Radiator thermostat · ${rname(r)}`,why:WHY_T[r.type]||TERM});
+    if(r.type==='bedroom'||r.type==='kids')add({id:'w_'+r.id,f,room:r.id,kind:'okno',cat:'heat',s:5,l:'Window sensor',sl:'Window',title:`Window sensor · ${rname(r)}`,why:WHY_W[r.type]});
+    if(r.type==='living'&&!terrace){terrace=true;add({id:'w_'+r.id,f,room:r.id,kind:'okno',cat:'heat',s:5,l:'Terrace sensor',sl:'Terrace',title:`Window sensor · ${rname(r)} terrace`,why:WHY_W.living})}
+  });
+  const g=st.floors[0]&&st.floors[0].id;
+  const mh=first('hall',g)||first('hall')||first('living');
+  if(mh){
+    add({id:'ruch',f:mh.f,room:mh.r.id,kind:'ruch',cat:'sec',s:6,l:'Motion detector',sl:'Motion',title:`Motion detector · ${rname(mh.r)}`,why:'Why here: everyone who comes in passes through here. Why this one: it ignores a dog up to approx. 25 kg. It also extends the radio range of your other devices.'});
+    add({id:'dF',f:mh.f,room:mh.r.id,kind:'plus',cat:'sec',s:6,l:'Door II Plus',sl:'Door',title:`Door contact II Plus · entrance`,why:'Why here: this is the main door. The II Plus contact notices opening and attempted forced entry.'});
+  }
+  const gar=first('garage');
+  if(gar)add({id:'dG',f:gar.f,room:gar.r.id,kind:'plus',cat:'sec',s:6,l:'Door II Plus',sl:'Door',title:'Door contact II Plus · garage',why:'Why here: the garage has a door into the house – a second way a burglar could get in.'});
+  st.floors.forEach((f,i)=>{
+    if(!f.rooms.length)return;
+    const h=f.rooms.find(r=>r.type==='hall')||f.rooms[0];
+    add({id:'s_'+f.id,f:f.id,room:h.id,kind:'dym',cat:'sec',s:6,l:'Smoke detector',sl:'Smoke',title:`Smoke detector · ${floorName(i).toLowerCase()}`,
+      why:i===0?'Why here: one detector per floor. This is the central point of the ground floor.':'Why here: one detector per floor – close to the bedrooms, where it matters most that the alarm wakes everyone up.'});
+  });
+  add({id:'kam',f:'zewn',room:'front',kind:'kam',cat:'sec',s:6,l:'Outdoor camera',sl:'Camera',title:'Outdoor camera · entrance',why:'Why here: you want to see who comes up to the house. The camera hangs above the front door – it needs power, so it is worth running the cable now, during the renovation.'});
+  const lv=first('living');
+  if(lv)add({id:'rol',f:lv.f,room:lv.r.id,kind:'rol',cat:'light',s:7,q:2,l:'Shutters ×2',sl:'Shutters ×2',title:`Shutter control · ${rname(lv.r)}`,why:'Why here: it is the last item on your list. The module hides behind the switch (flush box min. 50 mm) – the electrician is on site, so it is a good moment.'});
+  const T=tier();const KEY=new Set(['living','bedroom','kids']);
+  out.forEach(d=>{const rt=(allRooms().find(r=>r.id===d.room)||{}).type;
+    d.later=T===0?!(d.kind==='ctrl'||d.kind==='dym'||(d.kind==='term'&&KEY.has(rt))):T===1?(d.kind==='kam'||d.kind==='rol'):false;});
+  return out;
+}
+const sumQ=(kind)=>build().filter(d=>d.kind===kind&&!d.later).reduce((a,d)=>a+(d.q||1),0);
+const vis=d=>d.s<=st.step&&!st.removed.has(d.id);
+const layerOk=d=>d.cat==='core'||st.layers[d.cat];
+const qty=d=>d.q||1;
+const total=()=>D.filter(d=>vis(d)&&!d.later).reduce((a,d)=>a+qty(d),0);
+function describeAdded(step){
+  const g={};D.filter(d=>d.s===step&&!d.later&&!st.removed.has(d.id)).forEach(d=>g[d.kind]=(g[d.kind]||0)+qty(d));
+  return KIND_ORDER.filter(k=>g[k]).map(k=>{
+    if(k==='ctrl')return 'Controller';
+    const l=ADDED_LBL[k];return `+ ${g[k]} ${g[k]===1?l[0]:l[1]}`;
+  }).join(', ');
+}
+function popFor(step){
+  if(step===4)return 'ctrl';
+  if(step===5){const w=D.find(d=>d.kind==='okno'&&!d.later&&/bedroom/i.test(d.title))||D.find(d=>d.kind==='okno'&&!d.later)||D.find(d=>d.kind==='term'&&!d.later);return w&&w.id}
+  if(step===6){const m=D.find(d=>d.id==='ruch'&&!d.later)||D.find(d=>d.kind==='dym');return m&&m.id}
+  return null;
+}
+
+/* ================= CHAT SCRIPT ================= */
+const routerRoom=()=>{const r=allRooms();const o=r.find(x=>x.type==='office');return o?'In the study.':'In the '+(r[0]?rname(r[0]).toLowerCase():'hall')+'.'};
+const SCRIPT=[
+ [ {r:'b',t:'Hi! I will help you plan a smart home – step by step, without technical jargon. It takes about 5 minutes.'},
+   {r:'b',t:'On the right your house will take shape, floor by floor, with devices on it. Click any device and it will tell you <b>why</b> it is there.'},
+   {r:'b',t:'To start: what do you want your home to do for you?'},
+   {r:'u',t:'We want to pay less for heating and have peace of mind when we are away. We have a dog.'},
+   {r:'b',t:'I hear two goals: <b>heating</b> and <b>security</b>. I will also remember the dog – it matters for motion detectors.'} ],
+ [ {r:'b',t:'What stage are you at?'},{r:'u',t:'In the middle of a renovation.'},
+   {r:'b',t:'A house or an apartment? And is an electrician working on the renovation?'},
+   {r:'u',t:'A two-storey house, our own. The electrician is doing new sockets and switches.'},
+   {r:'tip',t:'A renovation is the best moment for <b>flush-mounted</b> devices – small modules hidden behind a switch (e.g. shutter control). The flush box must be at least 50 mm deep, ideally 60 mm. After the renovation you are left with battery and adhesive devices.'} ],
+ [ {r:'b',t:'Tell me about the ground floor. You can pick rooms from a list or just write them down.'},
+   {r:'u',t:'Living room, kitchen, study, WC, hall and a garage with a door into the house.'},
+   {r:'b',t:'Got the ground floor. And upstairs?'},
+   {r:'u',t:"Our bedroom, two kids' rooms, a bathroom and a hallway."},
+   {r:'tip',t:'You do not need an exact floor plan – the <b>number of rooms</b> on each floor is enough. Every room with a radiator, a window or an entrance gets its own devices.'},
+   {r:'b',t:'I have sketched the house. Correct it if something is off – use “+ Add room” on a floor, remove a room with ×, or add a whole floor.'} ],
+ [ {r:'b',t:'What matters most? Rank them from most important.'},
+   {r:'u',t:'1. Heating, 2. security, 3. shutters in the living room.'},
+   {r:'b',t:'Before I pick devices: they all connect through the <b>controller</b>. Where is your router?'},
+   {r:'u',t:routerRoom},
+   {r:'b',t:'I am placing the controller there – it connects to the router by cable.'},
+   {r:'tip',t:'The controller is the “brain” of the system. It keeps your data at home, not in the cloud. If the internet goes down, devices keep working – only access from your phone away from home disappears.'},
+   {r:'b',t:'One more thing that shapes the set: your <b>budget</b>. Not everything fits every budget, so it also tells me what to focus on first. Roughly how much would you like to spend now?'} ],
+ [ {r:'b',t:'How do you heat the house?'},
+   {r:'u',t:'A gas boiler and radiators with manual valves. There are two in the living room.'},
+   {r:'b',t:()=>tier()===0?`I put a <b>radiator thermostat</b> on the radiators in the rooms you use most – ${sumQ('term')} in total (living room, bedrooms, kids' rooms). The other radiators can follow later – they are dashed on the plan.`:`I put a <b>radiator thermostat</b> on every radiator – ${sumQ('term')} in total. Each room can have its own schedule: warm kids' rooms in the morning, the study only on working days.`},
+   {r:'b',t:'Do you often air the rooms while the heating is on?'},
+   {r:'u',t:'Yes, the bedrooms in the morning. In the living room we open the terrace.'},
+   {r:'b',t:()=>tier()===0?'Window sensors go on the “later” list for now – the thermostats already save most of the gas. Later, an open window will make the thermostat in that room take a break.':`I am adding ${sumQ('okno')} window sensors. When you open a window, the thermostat in that room takes a break.`} ],
+ [ {r:'b',t:'How big is your dog?'},{r:'u',t:'About 20 kg.'},
+   {r:'b',show:()=>tier()>=1,t:'In the hall I put a <b>motion detector</b> – it recognises a person by body heat and size, so a dog up to about 25 kg will not trigger the alarm.'},
+   {r:'b',show:()=>tier()>=1,t:()=>`On the front door${allRooms().some(r=>r.type==='garage')?' and the garage door':''} I put <b>II Plus</b> contacts – they notice opening and attempted forced entry. One smoke detector per floor (${st.floors.filter(f=>f.rooms.length).length} in your house).`},
+   {r:'b',show:()=>tier()===0,t:()=>`Noted – a dog up to about 25 kg will not trigger a <b>motion detector</b>, so it is safe to add later. With your budget I keep the one thing that protects the most: a <b>smoke detector</b> on every floor (${st.floors.filter(f=>f.rooms.length).length} in your house). Motion detector and door contacts wait on the “later” list.`},
+   {r:'b',t:'Do you want to see who comes up to the house?'},{r:'u',t:'Yes, at the entrance.'},
+   {r:'b',show:()=>tier()===2,t:'I am adding an <b>outdoor camera</b> above the door. You will find it in the “Outside” part of the plan.'},
+   {r:'b',show:()=>tier()<2,t:'Then the <b>outdoor camera</b> goes on the “later” list – but I will plan the power cable above the door now, while the walls are open.'} ],
+ [ {r:'b',show:()=>tier()===2,t:'The last item on your list: shutters in the living room. The electrician is on site, so it is a good moment.'},
+   {r:'b',show:()=>tier()===2,t:'I am adding 2 <b>shutter control</b> modules behind the switches in the living room. The shutters will close on their own in the evening or when you arm the alarm.'},
+   {r:'b',show:()=>tier()<2,t:'The last item on your list – shutters in the living room – waits on the “later” list too. But the electrician can prepare the flush boxes now, so adding the modules later takes minutes, not another renovation.'},
+   {r:'b',t:()=>tier()===2?'Here is your set. On the right you see the whole house. The “do now” list covers things that have to be installed during the renovation – the rest can be bought at any time.':'Here is your set. Dashed devices are on the “later” list – outside your budget for now. The “do now” list covers what to prepare during the renovation, so nothing has to be opened up again.'},
+   {r:'u',t:'Great. Can you send the list to the electrician?'} ]
+];
+const S=SCRIPT;
+const BUD=[
+ {amt:'Up to €1,000',name:'Essentials',desc:'Controller, thermostats in the rooms you use most, smoke detectors.',user:'Up to €1,000.',
+  say:()=>`With up to €1,000 I focus on your number one goal: <b>heating</b>. You get the controller and thermostats in the rooms you use most, plus a smoke detector on every floor – safety is not worth skipping. Other thermostats, window sensors, security sensors, camera and shutters go on a “later” list, shown dashed on the plan.`},
+ {amt:'€1,000 – €2,000',name:'Comfort and safety',desc:'Heating in every room plus security basics. Camera and shutters later.',user:'Between €1,000 and €2,000.',
+  say:()=>`€1,000–2,000 covers <b>heating in every room</b> and the <b>security basics</b>: motion detector, door contacts and smoke detectors. The camera and shutter control go on the “later” list – but we will prepare the cables and boxes now, during the renovation.`},
+ {amt:'Over €2,000',name:'Everything',desc:'The full set: heating, security, camera and shutters.',user:'Over €2,000.',
+  say:()=>`Over €2,000 we can do all three goals: <b>heating, security and shutters</b> – the full set, nothing postponed.`}
+];
+
+const QR=[
+ [{l:'Let us start',p:1,a:'next'},{l:'How does it work?',a:'say',u:'How does it work?',b:'We talk and your house is sketched on the right. Every device I add comes with a reason – you can change it, remove it or ask about it.'},{l:'I already have some devices',a:'say',u:'I already have some devices.',b:'Great – I will ask about them along the way. Bosch Smart Home devices connect to one controller, so some of them can be included in the plan.'}],
+ [{l:'Next: describe the house',p:1,a:'next'},{l:'What is a flush box?',a:'say',u:'What is a flush box?',b:'It is the round or square socket in the wall where a switch or outlet is mounted. Flush-mounted modules hide there, which is why the box must be deep enough (min. 50 mm, ideally 60 mm).'},{l:'I am not sure I have an electrician',a:'say',u:'I am not sure I have an electrician.',b:'No problem. For light and shutter control Bosch recommends consulting an electrician – I will prepare a list you can hand over.'}],
+ [{l:'The house looks right',p:1,a:'next'},{l:'Add a bedroom',a:'addbed'},{l:'Add a floor',a:'addfloor'}],
+ ()=>st.budget==null
+  ?[{l:'Up to €1,000',a:'budget',i:0},{l:'€1,000 – €2,000',a:'budget',i:1},{l:'Over €2,000',a:'budget',i:2}]
+  :[{l:'Next: heating',p:1,a:'next'},{l:'Is the controller required?',a:'say',u:'Is the controller required?',b:'Yes – without the Smart Home Controller II no device will work. It is the only thing that has to be in every set.'},{l:'Why does budget matter?',a:'say',u:'Why does the budget matter?',b:'Smart home devices add up quickly – a house with many rooms needs many thermostats and sensors. Your budget decides which goals we cover first, and everything else waits on a “later” list instead of being dropped.'}],
+ [{l:'Next: security',p:1,a:'next'},{l:'Show ground floor',a:'floor',f:'f0'},{l:'How much will I save?',a:'say',u:'How much will I save?',b:'That depends on your bills and habits, so I will not give you a number out of thin air. I can calculate it more precisely once you tell me your yearly gas usage.'}],
+ [{l:'Next: my set',p:1,a:'next'},{l:'Show outside',a:'floor',f:'zewn'},{l:'No camera',a:'nocam'}],
+ [{l:'Send to electrician',p:1,a:'mail'},{l:'Change something',a:'say',u:'I want to change something.',b:'Click any device on the plan – you can remove it or ask me why it is there. To change the rooms, go back to the “House” step.'},{l:'Compare with a starter set',a:'say',u:'Compare with a starter set.',b:()=>`The “Climate” starter set is a controller, 2 thermostats and 1 window sensor – good for a single room. Your house has ${sumQ('term')} radiators with thermostats, so I recommend the full set.`}]
+];
+
+/* ================= HELPERS ================= */
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+const val=t=>typeof t==='function'?t():t;
+
+/* ================= CHAT ================= */
+function msgEl(m){
+  const e=document.createElement('div');const t=val(m.t);
+  if(m.r==='tip'){e.className='m tip';e.innerHTML='<strong class="k">Good to know</strong>'+t}
+  else{e.className='m '+m.r;e.innerHTML=t}
+  return e;
+}
+function scrollDown(){const m=$('#msgs');m.scrollTo({top:m.scrollHeight,behavior:'smooth'})}
+function renderChat(upTo){
+  const box=$('#msgs');box.innerHTML='';
+  for(let i=1;i<=upTo;i++){
+    S[i-1].filter(x=>!x.show||x.show()).forEach(m=>box.appendChild(msgEl(m)));
+    (st.extra[i]||[]).forEach(m=>box.appendChild(msgEl(m)));
+  }
+  box.scrollTop=box.scrollHeight;requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight});
+}
+function addExtra(m){
+  (st.extra[st.step]=st.extra[st.step]||[]).push(m);
+  $('#msgs').appendChild(msgEl(m));scrollDown();
+}
+async function botSay(t,tip){
+  const box=$('#msgs');const ty=document.createElement('div');ty.className='typing';ty.innerHTML='<i></i><i></i><i></i>';
+  box.appendChild(ty);scrollDown();await sleep(650);ty.remove();
+  addExtra({r:tip?'tip':'b',t});
+}
+async function playStep(n,token){
+  st.busy=true;renderQR();if(n===4)render();
+  const box=$('#msgs');
+  for(const m of S[n-1].filter(x=>!x.show||x.show())){
+    if(token!==seq)return;
+    if(m.r==='u'){await sleep(550)}
+    else{
+      const ty=document.createElement('div');ty.className='typing';ty.innerHTML='<i></i><i></i><i></i>';
+      box.appendChild(ty);scrollDown();await sleep(m.r==='tip'?800:650);ty.remove();
+    }
+    if(token!==seq)return;
+    box.appendChild(msgEl(m));scrollDown();
+  }
+  st.busy=false;renderQR();
+}
+function renderQR(){
+  const q=$('#qr');q.innerHTML='';
+  if(st.step<st.max){
+    const b=document.createElement('button');b.className='chip-b p';b.textContent='Back to step '+st.max;b.onclick=()=>goStep(st.max);q.appendChild(b);return;
+  }
+  val(QR[st.step-1]).forEach(x=>{
+    const b=document.createElement('button');b.className='chip-b'+(x.p?' p':'');b.textContent=x.l;b.disabled=st.busy;
+    b.onclick=()=>qrAction(x);q.appendChild(b);
+  });
+}
+function focusFloor(fid){
+  const el=document.querySelector(`[data-band="${fid}"]`);if(!el)return;
+  el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');
+}
+async function chooseBudget(i){
+  if(st.busy||st.step!==4)return;
+  st.budget=i;render();
+  addExtra({r:'u',t:BUD[i].user});st.busy=true;renderQR();render();
+  await botSay(BUD[i].say());st.busy=false;renderQR();render();
+}
+async function qrAction(x){
+  if(st.busy)return;
+  if(x.a==='next')return advance();
+  if(x.a==='mail')return openMail();
+  if(x.a==='budget')return chooseBudget(x.i);
+  if(x.a==='floor'){addExtra({r:'u',t:x.l});focusFloor(x.f);await botSay(x.f==='zewn'?'The camera hangs above the front door. I am not adding anything else outside.':'Here is the ground floor.');return}
+  if(x.a==='addbed'){
+    const f=st.floors.length>1?st.floors[st.floors.length-1]:st.floors[0];
+    addExtra({r:'u',t:'Add a bedroom.'});
+    if(addRoom(f.id,'bedroom')){render();setTimeout(()=>focusFloor(f.id),50);await botSay(`Added a bedroom on the ${floorName(st.floors.indexOf(f)).toLowerCase()}. You can also add or remove any room right on the plan.`)}
+    else await botSay('That floor is full – try another one.');
+    return;
+  }
+  if(x.a==='addfloor'){
+    addExtra({r:'u',t:'Add a floor.'});
+    if(addFloor()){render();const f=st.floors[st.floors.length-1];setTimeout(()=>focusFloor(f.id),50);await botSay(`Added the ${floorName(st.floors.length-1).toLowerCase()} with one bedroom to start. Add more rooms with “+ Add room”.`)}
+    else await botSay('Four floors is the most I can plan in this prototype.');
+    return;
+  }
+  if(x.a==='nocam'){
+    addExtra({r:'u',t:'No camera.'});
+    if(!st.removed.has('kam')){st.removed.add('kam');render();await botSay('I removed the camera. You can add it at any time – just keep the power cable above the entrance while the renovation lasts.')}
+    else await botSay('The camera is no longer in the set.');
+    return;
+  }
+  st.busy=true;renderQR();
+  addExtra({r:'u',t:x.u});await botSay(val(x.b));st.busy=false;renderQR();
+}
+$('#ask').onsubmit=async e=>{
+  e.preventDefault();const v=$('#askIn').value.trim();if(!v||st.busy)return;
+  $('#askIn').value='';addExtra({r:'u',t:v.replace(/</g,'&lt;')});
+  const q=v.toLowerCase();let a;
+  if(/central|controller/.test(q))a='The controller (Smart Home Controller II) is the “brain” of the system – without it devices do not work. If the internet goes down, they keep working locally.';
+  else if(/box|flush/.test(q))a='A flush box must be at least 50 mm deep (ideally 60 mm) to fit the module. It is worth checking with your electrician.';
+  else if(/dog|pet|cat|animal/.test(q))a='The motion detector recognises a person by body heat and size – it ignores animals up to approx. 25 kg, so your dog (approx. 20 kg) will not trigger the alarm.';
+  else if(/budget/.test(q))a='Your budget decides how far we go now: the rest goes on a “later” list instead of being dropped. You can change it any time in the Goals and budget step.';
+  else if(/price|cost|how much|eur|€/.test(q))a='Prices will appear in the full version – in the prototype they are shown as [PRICE]. I will recalculate the set with every change.';
+  else if(/electrician/.test(q))a='Light and shutter control needs a flush box. I will prepare a “do now” list for the electrician – it comes at the end of the conversation.';
+  else if(/internet|wifi|wi-fi/.test(q))a='If the internet goes down, the devices at home keep working. Only remote access from your phone is temporarily lost.';
+  else if(/room|floor|bedroom|bathroom|kitchen/.test(q))a='You can add or remove rooms and whole floors right on the plan in the “House” step. Devices are then recalculated for the rooms you have.';
+  else a='Good question! In this prototype the path is scripted, but in the full version I will answer any question about your home here. Try asking about the controller, the flush box, the dog or the electrician.';
+  st.busy=true;renderQR();await botSay(a);st.busy=false;renderQR();
+};
+
+/* ================= NAVIGATION ================= */
+function advance(){
+  if(st.step>=7)return;
+  st.step++;st.max=Math.max(st.max,st.step);
+  st.layers={heat:true,sec:true,light:true};st.pop=null;st.menu=null;render();
+  const token=++seq;playStep(st.step,token).then(()=>{
+    if(token!==seq)return;
+    st.pop=popFor(st.step);render();
+  });
+}
+function goStep(n){
+  seq++;st.busy=false;st.showAll=false;st.step=n;st.layers={heat:true,sec:true,light:true};st.menu=null;
+  D=build();st.pop=popFor(n);
+  render();renderChat(n);renderQR();
+}
+function resetAll(){
+  seq++;uid=1;
+  Object.assign(st,{step:1,max:1,situation:1,removed:new Set(),pop:null,busy:false,extra:{},layers:{heat:true,sec:true,light:true},cart:0,menu:null,showAll:false,budget:null,floors:defaultFloors()});
+  $('#cartN').textContent='0';$('#modal').classList.remove('on');
+  render();renderChat(1);renderQR();toast('Configurator restarted');
+}
+$('#restart').onclick=resetAll;
+
+/* ================= PANEL ================= */
+function renderSteps(){
+  $('#steps').innerHTML=STEPS.map((s,i)=>{
+    const n=i+1,cls=n===st.step?'cur':n<=st.max?'done':'';
+    return `<button class="st ${cls}" data-n="${n}" ${n>st.max?'disabled':''}><i></i>${s}</button>`;
+  }).join('');
+  document.querySelectorAll('.st').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(n!==st.step)goStep(n)});
+}
+function chipHTML(d,compact){
+  const nw=d.s===st.step&&st.step<7&&!d.later;
+  return `<button class="dev ${d.later?'later ':''}${d.cat==='core'?'core ':''}${nw?'new ':''}${st.pop===d.id?'sel':''}" data-id="${d.id}">${nw?'+ ':''}${compact?d.sl:d.l}</button>`;
+}
+const icon=t=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${ICO[t]}"/></svg>`;
+function entMarkers(f,r){
+  if(st.step!==3||f.id!==st.floors[0].id)return '';
+  const firstOf=t=>f.rooms.find(x=>x.type===t);
+  const m=[];
+  if(r.type==='living'&&firstOf('living')===r)m.push('Terrace exit');
+  if(r.type==='hall'&&firstOf('hall')===r)m.push('Front door');
+  if(r.type==='garage'&&firstOf('garage')===r)m.push('Door to the house','Garage gate');
+  return m.map(t=>`<span class="dev ent">+ ${t}</span>`).join('');
+}
+function tileHTML(f,r,compact,edit){
+  const chips=D.filter(d=>d.f===f.id&&d.room===r.id&&vis(d)&&layerOk(d)).map(d=>chipHTML(d,compact)).join('');
+  const nm=rname(r);
+  return `<div class="tile g-${GROUP[r.type]}${compact?' sm':''}"><div class="th">${icon(r.type)}<span>${nm}</span>${edit?`<button class="x" data-rm="${r.id}" title="Remove ${nm}" aria-label="Remove ${nm}">×</button>`:''}</div>${chips?`<div class="tc">${chips}</div>`:''}${entMarkers(f,r)?`<div class="tc">${entMarkers(f,r)}</div>`:''}</div>`;
+}
+function menuHTML(f){
+  return `<div class="menu" role="menu">${TYPE_ORDER.map(t=>{
+    const max=TYPES[t].max,dis=max&&allRooms().filter(r=>r.type===t).length>=max;
+    return `<button data-addtype="${t}" data-f="${f.id}" ${dis?'disabled':''}>${icon(t)}${TYPES[t].n}${dis?' <small>(have one)</small>':''}</button>`;
+  }).join('')}</div>`;
+}
+function bandsHTML(compact){
+  const edit=st.step===3&&!compact;
+  const showCnt=st.step>=4&&st.step<7;
+  let h='';
+  [...st.floors].map((f,i)=>({f,i})).reverse().forEach(({f,i})=>{
+    const n=f.rooms.length;
+    const dc=showCnt?D.filter(d=>d.f===f.id&&vis(d)&&!d.later&&layerOk(d)).reduce((a,d)=>a+qty(d),0):0;
+    const top=i===st.floors.length-1;
+    h+=`<div class="band" data-band="${f.id}"><div class="bh"><span class="fl">${i===0?'G':i}</span><b>${floorName(i)}</b><span class="cnt">${n} ${n===1?'room':'rooms'}${showCnt?` · ${dc} ${pl(dc)}`:''}</span>${edit&&top&&st.floors.length>1?`<button class="link" data-rmfloor="${f.id}">Remove floor</button>`:''}</div>
+      <div class="tiles${compact?' c':''}">${f.rooms.map(r=>tileHTML(f,r,compact,edit)).join('')}${edit?`<div class="addwrap"><button class="addtile" data-add="${f.id}"><span class="pl">+</span>Add room</button>${st.menu===f.id?menuHTML(f):''}</div>`:''}</div></div>`;
+  });
+  const out=D.filter(d=>d.f==='zewn'&&vis(d)&&layerOk(d));
+  if(st.step>=6&&(out.length||!compact)){
+    h+=`<div class="band outside" data-band="zewn"><div class="bh"><span class="fl">↗</span><b>Outside</b><span class="cnt">${out.length?`${out.length} ${pl(out.length)}`:'entrance'}</span></div><div class="tiles c"><div class="tile sm"><div class="th">${icon('hall')}<span>Front entrance</span></div>${out.length?`<div class="tc">${out.map(d=>chipHTML(d,compact)).join('')}</div>`:''}</div></div></div>`;
+  }
+  if(D.some(d=>vis(d)&&d.later&&layerOk(d)))h+=`<div class="legend"><span class="dev later">dashed</span> on the “later” list – outside your budget for now</div>`;
+  return h;
+}
+function layersHTML(){
+  const dis={4:[],5:['sec','light'],6:['light']}[st.step]||[];
+  const L=[['heat','Heating'],['sec','Security'],['light','Light and shutters']];
+  return `<div class="layers">`+L.map(([k,n])=>{
+    const d=dis.includes(k);
+    return `<label class="${d?'dis':''}"><input type="checkbox" data-l="${k}" ${st.layers[k]&&!d?'checked':''} ${d?'disabled':''}>${n}</label>`;
+  }).join('')+`</div>`;
+}
+function budgetHTML(){
+  return `<div class="bud"><div class="bud-h"><b>Budget for now</b><span>${st.budget==null?'Pick one – it decides what we focus on first.':'Click another one to change it.'}</span></div><div class="budc">${BUD.map((b,i)=>`<button class="bc${st.budget===i?' on':''}" data-bud="${i}" ${st.busy?'disabled':''}><span class="amt">${b.amt}</span><b>${b.name}</b><small>${b.desc}</small></button>`).join('')}</div></div>`;
+}
+function viewHTML(){
+  const s=st.step;
+  if(s===1)return `<div class="empty"><svg viewBox="0 0 72 72" fill="none" stroke="#007bc0" stroke-width="2"><path d="M8 36 36 10l28 26M16 30v32h40V30"/><rect x="30" y="40" width="12" height="22"/></svg>
+    <h3>This is where we build your home</h3><p>The house appears once you tell me about the rooms.<br>Devices are added at the end of each step.</p>
+    <div class="tags"><span class="tag">Goal: heating</span><span class="tag">Goal: security</span><span class="tag g">Dog</span></div></div>`;
+  if(s===2){
+    const O=[['I am planning','You can plan everything, including cables and deeper boxes.'],['Under renovation','Full range – including modules behind switches.'],['Already living here','Mostly battery, adhesive or screw-on devices.']];
+    const un=['Unlocked: everything','Unlocked: flush-mounted','Unlocked: battery and adhesive'][st.situation];
+    return `<div class="sit">${O.map((o,i)=>`<button class="${i===st.situation?'on':''}" data-sit="${i}"><b>${o[0]}</b>${o[1]}</button>`).join('')}</div>
+    <div class="card house"><svg viewBox="0 0 110 100" fill="none" stroke="#232628" stroke-width="2"><path d="M5 38 55 4l50 34"/><rect x="15" y="38" width="80" height="30"/><rect x="15" y="68" width="80" height="30"/><text x="55" y="58" font-size="10" text-anchor="middle" fill="#232628" stroke="none" font-family="inherit">First floor</text><text x="55" y="88" font-size="10" text-anchor="middle" fill="#232628" stroke="none" font-family="inherit">Ground floor</text></svg>
+    <div><h4>Two-storey house, owned</h4><p>On the next step you sketch the rooms of each floor – add or remove them as you like.</p>
+    <div class="tags">${st.situation===1?'<span class="tag">Renovation</span><span class="tag">Electrician on site</span>':st.situation===0?'<span class="tag">Planning</span>':'<span class="tag">After renovation</span>'}<span class="tag o">${un}</span></div></div></div>`;
+  }
+  if(s===3){
+    const nf=st.floors.length;
+    return `<div class="stats"><div class="stat"><b>${roomCount()}</b><span>${roomCount()===1?'room':'rooms'}</span></div><div class="stat"><b>${nf}</b><span>${nf===1?'floor':'floors'}</span></div><div class="stat"><b>${allRooms().filter(r=>r.type==='bedroom'||r.type==='kids').length}</b><span>bedrooms</span></div>${nf<MAXFLOORS?`<button class="btn sm" id="addFloor">+ Add floor</button>`:''}</div>
+    <div class="planwrap" id="pw">${bandsHTML(false)}</div>
+    <div class="below">Not an exact plan – just how many rooms each floor has. Hover a room and press × to remove it.</div>`;
+  }
+  if(s>=4&&s<=6){
+    const prio=s===4?`<div class="prio"><b>Priority:</b><span class="f">1. Heating</span><span>2. Security</span><span>3. Shutters in the living room</span></div>`:'';
+    return `<div class="bar">${layersHTML()}</div>${prio}${s===4?budgetHTML():''}<div class="planwrap" id="pw">${bandsHTML(false)}</div>`;
+  }
+  const act=D.filter(d=>vis(d)&&!d.later),lat=D.filter(d=>vis(d)&&d.later);
+  const grp=L=>{const c={};L.forEach(d=>c[d.kind]=(c[d.kind]||0)+qty(d));return c};
+  const rowsOf=(c)=>KIND_ORDER.filter(k=>c[k]).map(k=>`<div><span>${KINDS[k]}</span><span>${c[k]}×</span></div>`).join('');
+  const lc=grp(lat),latN=lat.reduce((a,d)=>a+qty(d),0);
+  const rolD=D.find(d=>d.id==='rol'),camD=D.find(d=>d.id==='kam');
+  const todo=[
+    rolD&&!st.removed.has('rol')?(rolD.later?'flush boxes (min. 50 mm) behind the living-room switches – shutter modules can follow later':'2 shutter modules in the living room (boxes min. 50 mm)'):'',
+    camD&&!st.removed.has('kam')?(camD.later?'power cable above the entrance – the camera can follow later':'power supply for the camera above the entrance'):''
+  ].filter(Boolean).join(' · ');
+  const todoT=todo?todo[0].toUpperCase()+todo.slice(1):'No work that requires the renovation.';
+  return `<div class="summary"><div class="plans"><div class="planwrap" id="pw">${bandsHTML(true)}</div></div>
+    <div class="side"><div class="card list"><h4>${total()} ${pl(total())} · [PRICE]</h4>${st.budget!=null?`<div class="bdl"><span>Budget</span><span>${BUD[st.budget].amt}</span></div>`:''}${rowsOf(grp(act))}</div>
+    ${latN?`<div class="card list later"><h4>Later · ${latN} ${pl(latN)}</h4>${rowsOf(lc)}</div>`:''}
+    <div class="now"><b>Do now, during the renovation</b><br>${todoT}</div>
+    <button class="btn p" id="addCart">Add set to cart</button>
+    <div class="two"><button class="btn sm" id="mailB">Send to electrician</button><button class="btn sm" id="saveB">Save plan</button></div>
+    <button class="link center" id="startOver">↻ Start over</button></div></div>`;
+}
+function footHTML(){
+  const s=st.step;if(s===7)return '';
+  const n=total();
+  const add=s<=3?'Plan ready, devices come in the next steps':describeAdded(s);
+  const lat=D.filter(d=>d.s===s&&d.later&&!st.removed.has(d.id)).reduce((a,d)=>a+qty(d),0);
+  const bd=st.budget!=null&&s>=4?`<span class="bdp">${BUD[st.budget].amt}</span>`:'';
+  return `<div class="foot card"><b>${n} ${pl(n)}</b><span class="d">${add}${lat?` · ${lat} later`:''}</span>${bd}<span class="pr">[PRICE]</span></div>`;
+}
+function render(){
+  D=build();
+  $('#stepLbl').textContent=`Step ${st.step} of 7`;
+  renderSteps();
+  $('#view').innerHTML=`<h2 class="ph">${TITLES[st.step-1][0]}</h2><p class="ps">${TITLES[st.step-1][1]}</p>`+viewHTML();
+  $('#foot').innerHTML=footHTML();
+  bindView();drawPop();
+}
+function bindView(){
+  const V=document.querySelectorAll.bind(document);
+  V('#view [data-bud]').forEach(b=>b.onclick=()=>chooseBudget(+b.dataset.bud));
+  V('#view [data-sit]').forEach(b=>b.onclick=()=>{st.situation=+b.dataset.sit;render()});
+  V('#view [data-l]').forEach(b=>b.onchange=()=>{st.layers[b.dataset.l]=b.checked;st.pop=null;render()});
+  V('#view .dev[data-id]').forEach(b=>b.onclick=e=>{e.stopPropagation();st.pop=st.pop===b.dataset.id?null:b.dataset.id;st.menu=null;render()});
+  V('#view [data-add]').forEach(b=>b.onclick=e=>{e.stopPropagation();st.menu=st.menu===b.dataset.add?null:b.dataset.add;render()});
+  V('#view [data-addtype]').forEach(b=>b.onclick=e=>{e.stopPropagation();const ok=addRoom(b.dataset.f,b.dataset.addtype);st.menu=null;render();if(ok)toast(`${TYPES[b.dataset.addtype].n} added`)});
+  V('#view [data-rm]').forEach(b=>b.onclick=e=>{e.stopPropagation();st.floors.forEach(f=>f.rooms=f.rooms.filter(r=>r.id!==b.dataset.rm));render()});
+  V('#view [data-rmfloor]').forEach(b=>b.onclick=e=>{e.stopPropagation();st.floors=st.floors.filter(f=>f.id!==b.dataset.rmfloor);st.menu=null;render()});
+  const af=$('#addFloor');if(af)af.onclick=()=>{addFloor();render();const f=st.floors[st.floors.length-1];setTimeout(()=>focusFloor(f.id),50)};
+  const c=$('#addCart');if(c)c.onclick=()=>{st.cart=total();$('#cartN').textContent=st.cart;toast(`${st.cart} devices added to cart`);c.textContent='✓ Added to cart';c.classList.add('ok')};
+  const m=$('#mailB');if(m)m.onclick=openMail;
+  const sv=$('#saveB');if(sv)sv.onclick=()=>toast('Plan saved (prototype)');
+  const so=$('#startOver');if(so)so.onclick=resetAll;
+}
+function drawPop(){
+  document.querySelectorAll('.pop').forEach(p=>p.remove());
+  if(!st.pop)return;
+  const d=D.find(x=>x.id===st.pop);const chip=d&&$(`#view .dev[data-id="${d.id}"]`);const pw=$('#pw');
+  if(!d||!chip||!pw)return;
+  const p=document.createElement('div');p.className='pop';
+  p.innerHTML=`<b class="t">${d.title}</b>${d.why}${d.later?'<div class="laternote">On the “later” list – outside your budget for now.</div>':''}<div class="acts"><button data-a="swap">Replace</button><button data-a="del">Remove</button><button data-a="ask">Ask in chat</button></div>`;
+  pw.appendChild(p);
+  const cr=chip.getBoundingClientRect(),pr=pw.getBoundingClientRect();
+  let left=cr.left-pr.left-10,top=cr.bottom-pr.top+8;
+  left=Math.max(0,Math.min(left,pr.width-p.offsetWidth));
+  if(top+p.offsetHeight>pr.height+40)top=cr.top-pr.top-p.offsetHeight-8;
+  p.style.left=left+'px';p.style.top=top+'px';
+  p.onclick=e=>e.stopPropagation();
+  const where=d.title.split('· ')[1];const nm=d.l.replace(/ ×\d/,'');
+  p.querySelectorAll('button').forEach(b=>b.onclick=async()=>{
+    const a=b.dataset.a;
+    if(a==='del'){st.removed.add(d.id);st.pop=null;render();addExtra({r:'b',t:`Removed: <b>${nm}</b> (${where}). The counter and the set list are recalculated.`})}
+    else if(a==='ask'){st.pop=null;render();addExtra({r:'u',t:`Why ${nm.toLowerCase()} – ${where}?`});st.busy=true;renderQR();await botSay((d.later?'It is on your “later” list because of the budget – but here is why it belongs in the plan: ':'Here is why – ')+d.why.replace(/^Why here: /,''));st.busy=false;renderQR()}
+    else{st.pop=null;render();addExtra({r:'u',t:`What can replace: ${nm.toLowerCase()}?`});st.busy=true;renderQR();await botSay('In this prototype I do not show alternatives – in the full version I will suggest a replacement with the same function, with a reason and the price difference. For now it stays: <b>'+nm+'</b>.');st.busy=false;renderQR()}
+  });
+}
+document.addEventListener('click',e=>{
+  if(st.menu&&!e.target.closest('.menu')){st.menu=null;render();return}
+  if(st.pop&&!e.target.closest('.pop')&&!e.target.closest('.dev')){st.pop=null;render()}
+});
+
+/* ================= MAIL ================= */
+function openMail(){
+  const li=[];
+  const rolD=D.find(d=>d.id==='rol'),camD=D.find(d=>d.id==='kam');
+  if(rolD&&!st.removed.has('rol'))li.push(rolD.later?'Flush boxes (min. 50 mm, 60 mm recommended) behind the living-room switches – shutter modules will be added later':'2 shutter control modules in the living room (flush boxes min. 50 mm, 60 mm recommended)');
+  if(camD&&!st.removed.has('kam'))li.push(camD.later?'Power cable above the front door – the outdoor camera will be added later':'Power supply for the outdoor camera above the front door');
+  li.push('A spot for the controller next to the router (LAN cable)');
+  $('#mList').innerHTML=li.map(x=>`<li>${x}</li>`).join('');
+  $('#modal').classList.add('on');
+}
+$('#mCancel').onclick=()=>$('#modal').classList.remove('on');
+$('#mSend').onclick=()=>{$('#modal').classList.remove('on');toast('List sent to the electrician (prototype)');botSay('Done – the “do now” list has gone to the electrician. You can buy the rest of the devices after the renovation.')};
+$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')};
+
+/* ================= START ================= */
+render();renderChat(1);renderQR();
+</script>
+</body>
+</html>
